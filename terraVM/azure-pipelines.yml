@@ -1,3 +1,9 @@
+variables:
+  backendRG: 'rg-tfstate'
+  backendSA: 'sttfstatehitech12345'     # change to your storage account name
+  backendContainer: 'tfstate'
+  backendKey: 'hitech.terraform.tfstate'
+
 steps:
 - checkout: self
 
@@ -13,6 +19,13 @@ steps:
     scriptLocation: inlineScript
     workingDirectory: '$(Build.SourcesDirectory)/terraVM'
     inlineScript: terraform init
+    export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      terraform init -input=false \
+        -backend-config="resource_group_name=$(backendRG)" \
+        -backend-config="storage_account_name=$(backendSA)" \
+        -backend-config="container_name=$(backendContainer)" \
+        -backend-config="key=$(backendKey)" \
+        -backend-config="use_azuread_auth=true"
 
 - task: AzureCLI@2
   displayName: 'Terraform Plan'
@@ -22,6 +35,8 @@ steps:
     scriptLocation: inlineScript
     workingDirectory: '$(Build.SourcesDirectory)/terraVM'
     inlineScript: terraform plan -var-file="terraform.tfvars"
+    export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      terraform plan -input=false -var-file="terraform.tfvars"
 
 - task: AzureCLI@2
   displayName: 'Terraform Apply'
@@ -31,3 +46,5 @@ steps:
     scriptLocation: inlineScript
     workingDirectory: '$(Build.SourcesDirectory)/terraVM'
     inlineScript: terraform apply -auto-approve -var-file="terraform.tfvars"
+    export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      terraform apply -auto-approve -input=false -var-file="terraform.tfvars"
