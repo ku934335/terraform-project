@@ -14,7 +14,7 @@ steps:
 - task: AzureCLI@2
   displayName: 'Terraform Init'
   inputs:
-    azureSubscription: 'github.com_ku934335'
+    azureSubscription: 'azurermconn'
     scriptType: bash
     scriptLocation: inlineScript
     workingDirectory: '$(Build.SourcesDirectory)/terraVM'
@@ -30,7 +30,7 @@ steps:
 - task: AzureCLI@2
   displayName: 'Terraform Plan'
   inputs:
-    azureSubscription: 'github.com_ku934335'
+    azureSubscription: 'azurermconn'
     scriptType: bash
     scriptLocation: inlineScript
     workingDirectory: '$(Build.SourcesDirectory)/terraVM'
@@ -41,7 +41,7 @@ steps:
 - task: AzureCLI@2
   displayName: 'Terraform Apply'
   inputs:
-    azureSubscription: 'github.com_ku934335'
+    azureSubscription: 'azurermconn'
     scriptType: bash
     scriptLocation: inlineScript
     workingDirectory: '$(Build.SourcesDirectory)/terraVM'
