@@ -14,7 +14,7 @@ variable "resource_group_name" {
 variable "location" {
   description = "Azure region where resources will be created"
   type        = string
-  default     = "eastus"
+  default     = "westus3"
 }
 
 variable "vnet_address_space" {
@@ -32,7 +32,7 @@ variable "subnet_address_prefix" {
 variable "vm_count" {
   description = "Number of VMs to create"
   type        = number
-  default     = 2
+  default     = 1
 }
 
 variable "vm_name" {
@@ -44,7 +44,7 @@ variable "vm_name" {
 variable "vm_size" {
   description = "Size (SKU) of the Virtual Machine"
   type        = string
-  default     = "Standard_D2as_v7"
+  default     = "Standard_D2alds_v6"
 }
 
 variable "admin_username" {

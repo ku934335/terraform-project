@@ -8,23 +8,26 @@ steps:
 - task: AzureCLI@2
   displayName: 'Terraform Init'
   inputs:
-    azureSubscription: 'conn1'
+    azureSubscription: 'github.com_ku934335'
     scriptType: bash
     scriptLocation: inlineScript
+    workingDirectory: '$(Build.SourcesDirectory)/terraVM'
     inlineScript: terraform init
 
 - task: AzureCLI@2
   displayName: 'Terraform Plan'
   inputs:
-    azureSubscription: 'conn1'
+    azureSubscription: 'github.com_ku934335'
     scriptType: bash
     scriptLocation: inlineScript
+    workingDirectory: '$(Build.SourcesDirectory)/terraVM'
     inlineScript: terraform plan -var-file="terraform.tfvars"
 
 - task: AzureCLI@2
   displayName: 'Terraform Apply'
   inputs:
-    azureSubscription: 'conn1'
+    azureSubscription: 'github.com_ku934335'
     scriptType: bash
     scriptLocation: inlineScript
+    workingDirectory: '$(Build.SourcesDirectory)/terraVM'
     inlineScript: terraform apply -auto-approve -var-file="terraform.tfvars"

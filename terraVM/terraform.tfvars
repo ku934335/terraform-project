@@ -6,11 +6,11 @@
 ##############################################
 
 resource_group_name   = "rg-demo-vm"
-location               = "eastus"
+location               = "westus3"
 vnet_address_space     = ["10.0.0.0/16"]
 subnet_address_prefix  = ["10.0.1.0/24"]
-vm_count               = 2
+vm_count               = 1
 vm_name                = "vm-demo"
-vm_size                = "Standard_D2as_v7"
+vm_size                = "Standard_D2alds_v6"
 admin_username          = "azureuser"
 admin_password          = "Hitech@12345"
