@@ -10,9 +10,11 @@ pool:
 steps:
 - checkout: self
 
-- script: terraform version
-  displayName: Check Terraform version
-
+- task: TerraformInstaller@1
+  displayName: Install Terraform
+  inputs:
+    terraformVersion: 'latest'
+    
 - task: AzureCLI@2
   displayName: 'Terraform Init'
   inputs:
