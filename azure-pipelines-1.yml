@@ -1,0 +1,64 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+- master
+
+steps:
+
+
+variables:
+  backendRG: 'rg-tfstate'
+  backendSA: 'sttfstatehitech12345'     # change to your storage account name
+  backendContainer: 'tfstate'
+  backendKey: 'hitech.terraform.tfstate'
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+- checkout: self
+
+- task: TerraformInstaller@1
+  inputs:
+    terraformVersion: 'latest'
+
+- task: AzureCLI@2
+  displayName: 'Terraform Init'
+  inputs:
+    azureSubscription: 'azure-sc'
+    scriptType: bash
+    scriptLocation: inlineScript
+    workingDirectory: '$(Build.SourcesDirectory)/terraex'
+    inlineScript:  |
+      export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      terraform init -input=false \
+        -backend-config="resource_group_name=$(backendRG)" \
+        -backend-config="storage_account_name=$(backendSA)" \
+        -backend-config="container_name=$(backendContainer)" \
+        -backend-config="key=$(backendKey)" \
+        -backend-config="use_azuread_auth=true"
+
+- task: AzureCLI@2
+  displayName: 'Terraform Plan'
+  inputs:
+    azureSubscription: 'azure-sc'
+    scriptType: bash
+    scriptLocation: inlineScript
+    workingDirectory: '$(Build.SourcesDirectory)/terraex'
+    inlineScript:  |
+      export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      terraform plan -input=false -var-file="terraform.tfvars"
+
+- task: AzureCLI@2
+  displayName: 'Terraform Apply'
+  inputs:
+    azureSubscription: 'azure-sc'
+    scriptType: bash
+    scriptLocation: inlineScript
+    workingDirectory: '$(Build.SourcesDirectory)/terraex'
+    inlineScript:  |
+      export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      terraform apply -auto-approve -input=false -var-file="terraform.tfvars"
