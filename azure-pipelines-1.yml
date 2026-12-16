@@ -6,9 +6,6 @@
 trigger:
 - master
 
-steps:
-
-
 variables:
   backendRG: 'rg-tfstate'
   backendSA: 'sttfstatehitech12345'     # change to your storage account name
@@ -19,6 +16,7 @@ pool:
   vmImage: ubuntu-latest
 
 steps:
+
 - checkout: self
 
 - task: TerraformInstaller@1
