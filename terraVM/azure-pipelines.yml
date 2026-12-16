@@ -1,8 +1,16 @@
+trigger:
+  branches:
+    include:
+      - master
+  paths:
+    include:
+      - terraVM/*
+
 variables:
   backendRG: 'rg-tfstate'
-  backendSA: 'sttfstatehitech12345'     # change to your storage account name
+  backendSA: 'sttfstatehitech15983'     # change to your storage account name
   backendContainer: 'tfstate'
-  backendKey: 'hitech.terraform.tfstate'
+  backendKey: 'new-env.tfstate'
 
 pool:
   vmImage: ubuntu-latest
