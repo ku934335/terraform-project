@@ -1,0 +1,65 @@
+trigger:
+  branches:
+    include:
+      - master
+  paths:
+    include:
+      - terraex/*
+
+variables:
+  backendRG: 'rg-tfstate'
+  backendSA: 'sttfstatehitech15983'
+  backendContainer: 'tfstate'
+  backendKey: 'existing-vm.tfstate'     # different from pipeline 1
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+- checkout: self
+
+- task: TerraformInstaller@1
+  inputs:
+    terraformVersion: 'latest'
+
+- task: AzureCLI@2
+  displayName: 'Terraform Init'
+  inputs:
+    azureSubscription: 'azure-sc'
+    scriptType: bash
+    scriptLocation: inlineScript
+    workingDirectory: '$(Build.SourcesDirectory)/terraex'
+    inlineScript: |
+      export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      terraform init -input=false \
+        -backend-config="resource_group_name=$(backendRG)" \
+        -backend-config="storage_account_name=$(backendSA)" \
+        -backend-config="container_name=$(backendContainer)" \
+        -backend-config="key=$(backendKey)" \
+        -backend-config="use_azuread_auth=true"
+
+- task: AzureCLI@2
+  displayName: 'Terraform Plan'
+  env:
+    TF_VAR_admin_password: $(adminPassword)
+  inputs:
+    azureSubscription: 'azure-sc'
+    scriptType: bash
+    scriptLocation: inlineScript
+    workingDirectory: '$(Build.SourcesDirectory)/terraex'
+    inlineScript: |
+      export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      terraform plan -input=false -var-file="terraform.tfvars"
+
+- task: AzureCLI@2
+  displayName: 'Terraform Apply'
+  env:
+    TF_VAR_admin_password: $(adminPassword)
+  inputs:
+    azureSubscription: 'azure-sc'
+    scriptType: bash
+    scriptLocation: inlineScript
+    workingDirectory: '$(Build.SourcesDirectory)/terraex'
+    inlineScript: |
+      export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+      terraform apply -auto-approve -input=false -var-file="terraform.tfvars"
